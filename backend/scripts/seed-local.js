@@ -1,16 +1,23 @@
 #!/usr/bin/env node
 /**
- * Seed a LOCAL MongoDB (the `mongo` container in docker-compose.yml) with demo
- * data: two users, some recent activity and a shared group. Runs once: if any
- * user exists it does nothing, so data you create survives restarts.
+ * Seed a LOCAL MongoDB (the `mongo` container in docker-compose.yml, or the one on the AWS demo
+ * server) with the full demo from scripts/demoData.js: ten months of activity, friends, groups,
+ * linked accounts, the weekly board, a live hackathon, goals.
  *
- *   node scripts/seed-local.js        (docker compose runs this before the API starts)
+ *   node scripts/seed-local.js            seeds only an empty database, so data you create
+ *                                         survives restarts (docker compose runs this)
+ *   SEED_RESET=true node scripts/seed-local.js
+ *                                         wipes the database first and seeds a fresh demo, so
+ *                                         the dates stay current (the AWS demo does this on
+ *                                         every start)
+ *   DEMO_NAME="Soham (demo)"              the name of the signed-in demo account
  *
- * Safety: refuses to run unless MONGO_URI points at a local host (mongo,
- * localhost, 127.0.0.1), so it can never write demo data into Atlas.
+ * Safety: refuses to run unless MONGO_URI points at a local host (mongo, localhost, 127.0.0.1),
+ * so it can never write demo data into Atlas or wipe it.
  * Uses production dependencies only, because the Docker image has no dev deps.
  */
 const mongoose = require('mongoose');
+const { seedDemo } = require('./demoData');
 
 const LOCAL_HOSTS = ['mongo', 'localhost', '127.0.0.1'];
 
@@ -23,51 +30,24 @@ const LOCAL_HOSTS = ['mongo', 'localhost', '127.0.0.1'];
   }
 
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 20000 });
-  const User = require('../models/user');
-  const Activity = require('../models/Activity');
-  const Group = require('../models/Group');
-  const GroupMember = require('../models/GroupMember');
-  const { rebuildAll } = require('../services/userStats');
+  if (process.env.SEED_RESET === 'true') {
+    await mongoose.connection.dropDatabase();
+    console.log('seed-local: SEED_RESET=true, database wiped.');
+  }
+  // Load every model so its indexes exist before the demo goes in.
+  for (const file of require('fs').readdirSync(require('path').join(__dirname, '..', 'models'))) {
+    if (file.endsWith('.js')) require(`../models/${file}`);
+  }
   await Promise.all(Object.values(mongoose.models).map((m) => m.createIndexes()));
 
+  const User = mongoose.model('User');
   if (await User.estimatedDocumentCount() > 0) {
     console.log('seed-local: database already has users — leaving it as it is.');
     await mongoose.disconnect();
     return;
   }
 
-  const me = await User.create({ googleId: 'local-me', name: 'Soham (local)', email: 'me@example.test', isFirstLogin: false });
-  const rival = await User.create({ googleId: 'local-rival', name: 'Rival', email: 'rival@example.test', isFirstLogin: false });
-  me.issueApiKey(); await me.save();
-  rival.issueApiKey(); await rival.save();
-
-  // Ten-minute buckets over the last day, shaped like real ingest output.
-  const W = 600000;
-  const start = Math.floor((Date.now() - 20 * 3600e3) / W) * W;
-  const bucket = (user, minutesAfterStart, seconds, extra = {}) => {
-    const t = new Date(start + minutesAfterStart * 60000);
-    return {
-      userId: user._id, projectName: 'demo', language: 'typescript', fileName: 'index.ts',
-      bucketStart: t, timestamp: t, files: ['index.ts'], flushCount: 3,
-      duration: seconds, claimedDuration: seconds, linesAdded: 30, linesRemoved: 5,
-      editorAnalytics: { charsInserted: 500, linesInserted: 30, saveCount: 3 },
-      focusAnalytics: { focusedMs: seconds * 1000 },
-      terminalAnalytics: { totalCommands: 6, successfulCommands: 4, failedCommands: 2, buildRuns: 2, successfulBuilds: 1, failedBuilds: 1 },
-      gitAnalytics: { commits: 1 },
-      ...extra,
-    };
-  };
-  const docs = [];
-  for (let m = 0; m < 60; m += 10) docs.push(bucket(me, m, 600));
-  for (let m = 900; m < 930; m += 10) docs.push(bucket(rival, m, 600, { language: 'python' }));
-  docs.push(bucket(me, 960, 600));
-  await Activity.insertMany(docs);
-
-  const group = await Group.create({ name: 'Contest Week', description: 'Local demo group', visibility: 'public', createdBy: me._id });
-  await GroupMember.create({ groupId: group._id, userId: me._id });
-  await GroupMember.create({ groupId: group._id, userId: rival._id });
-
-  await rebuildAll({ apply: true });
-  console.log(`seed-local: added 2 users, ${docs.length} activity buckets and 1 group.`);
+  const { buckets } = await seedDemo({ myName: process.env.DEMO_NAME || 'Soham (local)', linked: true });
+  console.log(`seed-local: added the demo (${buckets} activity buckets, groups, linked accounts, a live hackathon).`);
   await mongoose.disconnect();
 })().catch((err) => { console.error('seed-local failed:', err.message); process.exit(1); });

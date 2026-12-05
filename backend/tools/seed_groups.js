@@ -1,10 +1,15 @@
 require('dotenv').config();
+
+const MONGO_URI = process.env.MONGO_URI;
+if (!MONGO_URI) {
+  console.error('MONGO_URI is required to seed groups.');
+  process.exit(1);
+}
+
 const mongoose = require('mongoose');
 const Group = require('../models/Group');
 const GroupMember = require('../models/GroupMember');
 const User = require('../models/user');
-
-const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://pratiksonune7:Pratik123@cluster0.in6d94z.mongodb.net/codetrackr';
 
 mongoose.connect(MONGO_URI, {
   useNewUrlParser: true,

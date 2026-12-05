@@ -184,8 +184,12 @@ if (require.main === module) {
     errorReporter.flush(2000).finally(() => process.exit(1));
   });
 
-  const { initScheduler } = require('./services/notificationScheduler');
-  initScheduler();
+  // A second server on the same database (the AWS copy next to Render) sets
+  // DISABLE_SCHEDULER=true, so the hourly reminders and account refresh run once.
+  if (process.env.DISABLE_SCHEDULER !== 'true') {
+    const { initScheduler } = require('./services/notificationScheduler');
+    initScheduler();
+  }
   app.listen(PORT, () => {
     log.info('server listening', { port: Number(PORT) });
   });

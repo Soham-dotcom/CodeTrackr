@@ -6,12 +6,16 @@
 #   prometheus  scrapes the API's /metrics every 15 s, keeps 7 days
 #   grafana     the "CodeTrackr API" dashboard at /grafana, read-only for visitors
 #
-# DEMO ENVIRONMENT: seeded with invented demo data, and everyone is signed in as the
-# demo user (AUTH_BYPASS). It never touches the production database or real users.
-# The production site runs on Render + Vercel + MongoDB Atlas.
+# Two modes, chosen by the .env next to this file (never committed):
+#   demo (default)  the local mongo container, reseeded with invented demo data on every start,
+#                   everyone signed in as the demo user (AUTH_BYPASS).
+#   real data       set MONGO_URI (Atlas), MONGO_TLS=true, NODE_ENV=production, AUTH_BYPASS=false,
+#                   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and DISABLE_SCHEDULER=true: the same
+#                   database and Google sign-in as the Render site; Render keeps running the hourly
+#                   jobs. The demo seed only ever runs against the local mongo container.
 #
-# Needs, next to this file (never committed): a .env with SITE_ADDRESS, JWT_SECRET, METRICS_TOKEN
-# and GRAFANA_ADMIN_PASSWORD, and a metrics_token file holding the same METRICS_TOKEN.
+# Always needed in .env: SITE_ADDRESS, JWT_SECRET, METRICS_TOKEN and GRAFANA_ADMIN_PASSWORD, plus a
+# metrics_token file holding the same METRICS_TOKEN.
 # Deployed by .github/workflows/aws-deploy.yml.
 
 services:
@@ -33,18 +37,26 @@ services:
       mongo:
         condition: service_healthy
     environment:
-      MONGO_URI: mongodb://mongo:27017/codetrackr
-      MONGO_TLS: "false"
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/codetrackr}
+      MONGO_TLS: ${MONGO_TLS:-false}
       PORT: "5050"
       FRONTEND_URL: https://${SITE_ADDRESS}
-      NODE_ENV: development # demo only: lets AUTH_BYPASS run (it is refused in production)
-      AUTH_BYPASS: "true"
+      NODE_ENV: ${NODE_ENV:-development} # development only lets AUTH_BYPASS run (refused in production)
+      AUTH_BYPASS: ${AUTH_BYPASS:-true}
       JWT_SECRET: ${JWT_SECRET}
       METRICS_TOKEN: ${METRICS_TOKEN}
-      GOOGLE_CLIENT_ID: demo
-      GOOGLE_CLIENT_SECRET: demo
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-demo}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-demo}
       GOOGLE_CALLBACK_URL: https://${SITE_ADDRESS}/auth/google/callback
-    command: ["sh", "-c", "node scripts/seed-local.js && node app.js"]
+      DISABLE_SCHEDULER: ${DISABLE_SCHEDULER:-false}
+      # Demo mode: a fresh full demo (scripts/demoData.js) on every start, so dates, the weekly
+      # board and the live hackathon stay current. Skipped unless MONGO_URI is the mongo container.
+      SEED_RESET: "true"
+      DEMO_NAME: Soham (demo)
+    command:
+      - sh
+      - -c
+      - case "$$MONGO_URI" in mongodb://mongo:*) node scripts/seed-local.js || exit 1;; esac; exec node app.js
     restart: unless-stopped
 
   web:
