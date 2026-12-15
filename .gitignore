@@ -1,6 +1,12 @@
 # Ignore dependencies and secrets
 node_modules/
 .env
+.env.*
+!.env.example
+*.pem
+*.ppk
+client_secret_*.json
+deploy/aws/metrics_token
 .vscode/
 dist/
 *.log
@@ -29,6 +35,9 @@ extension/index.html
 
 # Generated training data: rebuilt exactly by `node ml/generate_synthetic.js` (seeded)
 ml/data/
+ml/reports/
+# Retired demo and one-off debugging scripts are kept locally only.
+/backend/tools/
 __pycache__/
 
 # Downloaded Kaggle datasets (ml/build_cf_userdata.js --dir): never commit, gigabytes

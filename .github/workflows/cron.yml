@@ -1,55 +1,30 @@
 name: Scheduled jobs
 
-# External triggers for a backend with its in-process scheduler disabled.
-# Only one deployment should schedule work against a shared database.
-#
-# Requires:
-#   - GitHub repo secret  INTERNAL_CRON_SECRET
-#   - Render env var      INTERNAL_CRON_SECRET   (the same value)
-# When the secret is unset or wrong the routes answer 404 by design.
-
+# The shared Render service already receives both POSTs from the team repository.
+# Check the actual results here without sending a second set of requests.
 on:
   schedule:
-    - cron: '0 * * * *'    # hourly  — goal deadline sweep
-    - cron: '30 3 * * *'   # daily   — DailySummary rollup (03:30 UTC)
-  workflow_dispatch:        # lets you run it by hand from the Actions tab
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/cron.yml
+      - .github/scripts/check-shared-jobs.mjs
 
-env:
-  API: https://codetrackr-backend-uckp.onrender.com
+permissions:
+  contents: read
 
 jobs:
-  notifications:
-    # hourly schedule, or a manual run
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 * * * *'
+  verify:
+    if: github.repository == 'Soham-dotcom/CodeTrackr'
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - name: Run deadline notifications
-        env:
-          CRON_SECRET: ${{ secrets.INTERNAL_CRON_SECRET }}
-        run: |
-          if [ -z "$CRON_SECRET" ]; then
-            echo "::error::Missing INTERNAL_CRON_SECRET. Configure the same secret in GitHub and Render."
-            exit 1
-          fi
-          curl -sS -f -X POST "$API/api/internal/run-notifications" \
-            -H "x-internal-secret: $CRON_SECRET" \
-            --max-time 120 --retry 3 --retry-delay 20 --retry-connrefused \
-            -w '\nHTTP %{http_code} in %{time_total}s\n'
-
-  rollup:
-    # daily schedule, or a manual run
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 3 * * *'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Run daily rollup
-        env:
-          CRON_SECRET: ${{ secrets.INTERNAL_CRON_SECRET }}
-        run: |
-          if [ -z "$CRON_SECRET" ]; then
-            echo "::error::Missing INTERNAL_CRON_SECRET. Configure the same secret in GitHub and Render."
-            exit 1
-          fi
-          curl -sS -f -X POST "$API/api/internal/run-rollup" \
-            -H "x-internal-secret: $CRON_SECRET" \
-            --max-time 180 --retry 3 --retry-delay 20 --retry-connrefused \
-            -w '\nHTTP %{http_code} in %{time_total}s\n'
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the team's notification and rollup runs
+        run: node .github/scripts/check-shared-jobs.mjs
