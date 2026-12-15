@@ -1,10 +1,18 @@
 // Read public results only. Never execute upstream code or send production credentials.
 const repo = 'https://api.github.com/repos/PratikJambhule/CodeTrackr'
 const maxAgeHours = { notifications: 24, rollup: 48 }
+// Hosted runners share unauthenticated API limits. Use the short-lived
+// workflow token only with the fixed GitHub API origin.
+const headers = { Accept: 'application/vnd.github+json' }
+if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
 
 async function read(path) {
-  const response = await fetch(repo + path, { signal: AbortSignal.timeout(10000) })
-  if (!response.ok) throw new Error(`GitHub returned ${response.status} for ${path}`)
+  const response = await fetch(repo + path, { headers, redirect: 'error', signal: AbortSignal.timeout(10000) })
+  if (!response.ok) {
+    const remaining = response.headers.get('x-ratelimit-remaining')
+    const reason = remaining === '0' ? 'rate limit exhausted' : response.statusText
+    throw new Error(`GitHub returned ${response.status} (${reason}) for ${path}`)
+  }
   return response.json()
 }
 
