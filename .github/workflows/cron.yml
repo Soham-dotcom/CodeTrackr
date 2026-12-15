@@ -1,8 +1,7 @@
 name: Scheduled jobs
 
-# The backend no longer runs node-cron in-process (H-13): app.listen and
-# initScheduler are behind `require.main === module`, so a hosted/serverless
-# deploy starts no scheduler. These two routes are the external trigger.
+# External triggers for a backend with its in-process scheduler disabled.
+# Only one deployment should schedule work against a shared database.
 #
 # Requires:
 #   - GitHub repo secret  INTERNAL_CRON_SECRET
@@ -25,9 +24,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Run deadline notifications
+        env:
+          CRON_SECRET: ${{ secrets.INTERNAL_CRON_SECRET }}
         run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::Missing INTERNAL_CRON_SECRET. Configure the same secret in GitHub and Render."
+            exit 1
+          fi
           curl -sS -f -X POST "$API/api/internal/run-notifications" \
-            -H "x-internal-secret: ${{ secrets.INTERNAL_CRON_SECRET }}" \
+            -H "x-internal-secret: $CRON_SECRET" \
             --max-time 120 --retry 3 --retry-delay 20 --retry-connrefused \
             -w '\nHTTP %{http_code} in %{time_total}s\n'
 
@@ -37,8 +42,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Run daily rollup
+        env:
+          CRON_SECRET: ${{ secrets.INTERNAL_CRON_SECRET }}
         run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::Missing INTERNAL_CRON_SECRET. Configure the same secret in GitHub and Render."
+            exit 1
+          fi
           curl -sS -f -X POST "$API/api/internal/run-rollup" \
-            -H "x-internal-secret: ${{ secrets.INTERNAL_CRON_SECRET }}" \
+            -H "x-internal-secret: $CRON_SECRET" \
             --max-time 180 --retry 3 --retry-delay 20 --retry-connrefused \
             -w '\nHTTP %{http_code} in %{time_total}s\n'

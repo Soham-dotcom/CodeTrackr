@@ -16,6 +16,8 @@ jobs:
         working-directory: backend
       - run: npm test
         working-directory: backend
+      - run: node tests/awsConfig.test.js
+        working-directory: backend
       # Real Express app against an in-memory MongoDB (downloads a mongod binary
       # on first run). Covers track -> analytics -> leaderboard -> groups -> goals.
       - run: npm run test:int

@@ -8,8 +8,7 @@
  *                                         survives restarts (docker compose runs this)
  *   SEED_RESET=true node scripts/seed-local.js
  *                                         wipes the database first and seeds a fresh demo, so
- *                                         the dates stay current (the AWS demo does this on
- *                                         every start)
+ *                                         the dates stay current (manual local reset only)
  *   DEMO_NAME="Soham (demo)"              the name of the signed-in demo account
  *
  * Safety: refuses to run unless MONGO_URI points at a local host (mongo, localhost, 127.0.0.1),

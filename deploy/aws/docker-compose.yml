@@ -1,4 +1,4 @@
-# CodeTrackr demo environment on one AWS EC2 server (Docker Compose).
+# CodeTrackr on one AWS EC2 server (Docker Compose).
 #
 #   web    Caddy: the built website, HTTPS, and /api + /auth forwarded to the API
 #   api    the Express API image (backend/Dockerfile)
@@ -7,7 +7,7 @@
 #   grafana     the "CodeTrackr API" dashboard at /grafana, read-only for visitors
 #
 # Two modes, chosen by the .env next to this file (never committed):
-#   demo (default)  the local mongo container, reseeded with invented demo data on every start,
+#   demo (default)  the local mongo container, seeded with invented data only when empty,
 #                   everyone signed in as the demo user (AUTH_BYPASS).
 #   real data       set MONGO_URI (Atlas), MONGO_TLS=true, NODE_ENV=production, AUTH_BYPASS=false,
 #                   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and DISABLE_SCHEDULER=true: the same
@@ -49,14 +49,11 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-demo}
       GOOGLE_CALLBACK_URL: https://${SITE_ADDRESS}/auth/google/callback
       DISABLE_SCHEDULER: ${DISABLE_SCHEDULER:-false}
-      # Demo mode: a fresh full demo (scripts/demoData.js) on every start, so dates, the weekly
-      # board and the live hackathon stay current. Skipped unless MONGO_URI is the mongo container.
-      SEED_RESET: "true"
       DEMO_NAME: Soham (demo)
     command:
       - sh
       - -c
-      - case "$$MONGO_URI" in mongodb://mongo:*) node scripts/seed-local.js || exit 1;; esac; exec node app.js
+      - node scripts/check-aws.js && exec node app.js
     restart: unless-stopped
 
   web:
