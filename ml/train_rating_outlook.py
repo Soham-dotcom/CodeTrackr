@@ -131,6 +131,7 @@ def main():
              f"| what-if: 25% more of solves above your rating (avg median change) | {harder:+.1f} |",
              f"| what-if: 6 more active days in 4 weeks (avg median change) | {more_days:+.1f} |", "",
              f"Exported {MODEL.relative_to(ROOT.parent)} ({MODEL.stat().st_size // 1024} KB) and 20 parity cases."]
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

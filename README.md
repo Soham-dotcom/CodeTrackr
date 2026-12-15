@@ -1,217 +1,191 @@
 # CodeTrackr
 
-**Your coding hours, on the scoreboard.** A VS Code extension tracks your coding time on its own,
-and a website turns it into a dashboard, goals, a global leaderboard and groups where friends race
-each other week by week.
+[![CI](https://github.com/Soham-dotcom/CodeTrackr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Soham-dotcom/CodeTrackr/actions/workflows/ci.yml)
+[![Security](https://github.com/Soham-dotcom/CodeTrackr/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Soham-dotcom/CodeTrackr/actions/workflows/security.yml)
+[![CodeQL](https://github.com/Soham-dotcom/CodeTrackr/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Soham-dotcom/CodeTrackr/actions/workflows/codeql.yml)
+[![Deploy to AWS](https://github.com/Soham-dotcom/CodeTrackr/actions/workflows/aws-deploy.yml/badge.svg?branch=main)](https://github.com/Soham-dotcom/CodeTrackr/actions/workflows/aws-deploy.yml)
 
-[![CI](https://github.com/PratikJambhule/CodeTrackr/actions/workflows/ci.yml/badge.svg)](https://github.com/PratikJambhule/CodeTrackr/actions/workflows/ci.yml)
-[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/CodeTrackr-ext.codetrackr-vscode?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=CodeTrackr-ext.codetrackr-vscode)
+**See where your coding time goes.** CodeTrackr turns activity in VS Code into a personal dashboard, weekly group competitions and hackathon boards. Link a competitive programming profile to compare time spent practising with problems solved and contest results.
 
-- **Website:** https://code-trackr-frontend.vercel.app
-- **Extension:** [CodeTrackr for VS Code](https://marketplace.visualstudio.com/items?itemName=CodeTrackr-ext.codetrackr-vscode)
-- **1-minute demo video:** https://code-trackr-frontend.vercel.app/#demo
+[Open the AWS app](https://3-110-103-36.sslip.io/) · [Install the VS Code extension](https://marketplace.visualstudio.com/items?itemName=CodeTrackr-ext.codetrackr-vscode) · [Watch the one-minute demo](https://3-110-103-36.sslip.io/#demo) · [User guide](https://3-110-103-36.sslip.io/guide) · [Privacy](https://3-110-103-36.sslip.io/privacy)
 
-![Landing page](.github/assets/landing.png)
+![CodeTrackr dashboard showing coding activity, weekly progress and goals](.github/assets/dashboard.png)
+
+[Start tracking](#start-tracking) · [Features](#features) · [Architecture](#architecture) · [Benchmarks](#local-benchmarks) · [Local setup](#local-development) · [Tests](#tests-and-builds) · [Deployment](#deployment) · [Security](#privacy-and-security)
+
+## Start tracking
+
+1. [Sign in with Google](https://3-110-103-36.sslip.io/login) and install **CodeTrackr** from the VS Code Marketplace.
+2. To use the AWS API directly, set **CodeTrackr › Api Base** in VS Code settings to `https://3-110-103-36.sslip.io` before signing in. The published extension defaults to the team's Render API.
+3. Open the command palette with **Ctrl+Shift+P** or **Cmd+Shift+P**. Run **CodeTrackr: Sign In**, check the device code and approve the connection in your browser.
+4. Work in a project, then run **CodeTrackr: Flush Now** to send the current activity. Open the [dashboard](https://3-110-103-36.sslip.io/dashboard) to see the result.
+
+Use **CodeTrackr: Stop Tracking** to pause collection. **Show Connection Info** and **Show Event Logs** help diagnose missing uploads. Each device can be revoked separately.
 
 ## Features
 
-- **Accurate time.** Extension 2.6.0 counts time from your actions, second by second: writing,
-  reading, and running (a build or program you wait on), per file. A pause over 60 s counts nothing.
-  Summaries carry counts and file names, never file contents, diffs, paths or command text.
-- **Weekly race.** Every group has a board: an F1-style standings tower (one cell per day, gap to the
-  leader), a race chart of running totals, highlights, and contest dates you can share as a link.
-- **Dashboard.** Your race, today and this week, how you spent it (writing / reading / running and
-  your top files), the week by kind of work, a year heatmap, languages and projects, when you code,
-  build health (commands by kind with failures, program runs, real debugging), goals and the top
-  insight.
-- **Hackathons.** Create an event with a start, an end, a team size and an editor rule (any editor, or VS Code required), and share its link. People make or join teams there. While it runs, every team sees its GitHub pushes and VS Code time inside the event; it shows activity, not the quality of a project. The organiser can refresh GitHub on demand and sees plain checks: who has no verified GitHub account, who hasn't connected VS Code, quiet teams, and pushes with no VS Code time.
-- **Weekly group board.** Members with a verified account are ranked by problems solved this week on LeetCode and Codeforces, with contests entered and GitHub pushes next to it. Plain counts from those sites. VS Code time is shown separately and doesn't affect the rank.
-- **Group roles and invites.** Owner, admins and members; hand over ownership; invite links that expire, run out and can be revoked (only a hash is stored); an activity log of admin actions.
-- **Leaderboard.** Everyone ranked by hours, all time or the last 7 / 30 days.
-- **Goals.** "N hours of X by a date", with progress from matching time and one reminder per goal.
-- **Insights.** Plain statistics over your own data (deep-work ratio, peak hours, cadence, rework)
-  and 13 threshold rules. Every number shows "—" until there is enough data. Not machine learning.
-- **What kind of work.** Each coding session is shown as DSA, Project work or Learning & setup, with a
-  one-tap ✓ / Change. You can also pick the kind in VS Code's status bar. Your answers are private.
-- **Analytics per kind of work.** Insights has a tab for each kind, because each cares about
-  different things:
-  - **DSA:** problems worked on and time on each, compile-and-run loops, failed compiles, days
-    practised.
-  - **Project work:** time per project, commits, files, debugging time and breakpoint stops,
-    failed builds and tests.
-  - **Learning & setup:** reading and docs time, repos explored, installs that failed, config files,
-    and a warning when setup takes a quarter of your coding time.
+| Area | What you can do |
+| --- | --- |
+| Dashboard | Review writing, reading and running time by day, language, project and file. Explore streaks, the activity heatmap and build failures. |
+| Work sessions | Confirm or correct a session's category, or select it in VS Code. Compare problem-solving, project work and learning or setup time. |
+| Goals and insights | Set a target and deadline. Review progress, reminders, peak hours and focus patterns. Rules wait for sufficient data before showing an insight. |
+| Practice | Link LeetCode and Codeforces accounts. Explore topic coverage, difficulty, acceptance rates, contests and rating history. |
+| Groups and leaderboards | Compare all-time, 7-day and 30-day coding time. Run weekly problem-solving competitions for verified accounts, manage roles and share expiring invites. |
+| Hackathons | Set an event window, team size and editor policy. Compare public GitHub pushes with tracked time during the event. The board measures participation. |
 
-  Each tab says how many sessions you confirmed; the rest are CodeTrackr's guess.
-- **LeetCode and Codeforces on your profile.** Link a LeetCode username and a Codeforces handle to
-  see problems solved by difficulty and topic, recent solves, contest rating (and on Codeforces your
-  rank, best rating and rating over recent contests), refreshed every hour. Shown only to you, never
-  on boards; unlinking deletes it.
-- **GitHub.** Link and verify a GitHub username to see your public pushes, active days, merged pull requests and most active repos, refreshed every hour. Public activity only; counts and times are stored, never code.
-- **Practice analytics.** One page over both sites: problems solved per topic (the two sites' topic
-  names mapped to one list), interview topics with little practice, Codeforces acceptance rate per
-  topic, problems solved per week, how hard you practise (the share of solves above your rating,
-  and the hardest and average problem per month), contest ratings, and your VS Code DSA time.
-- **Rating outlook (machine learning).** On the Practice page, a range for your Codeforces rating in
-  12 weeks from three gradient-boosting models trained on ~37,000 Codeforces users; on 7,474 people
-  it never saw, 79.8% of real outcomes fell inside the range. The trees run in Node, no Python server.
-- **Practice on boards.** Verify a linked account (a short code in your public LeetCode "About" or
-  Codeforces name) and your groups' boards and the leaderboard ("Problems solved") show your problems
-  solved this week and ratings. Unverified accounts stay private, so nobody can borrow a profile.
-- **One-click sign-in for VS Code.** *CodeTrackr: Sign In* shows a code; approve it on the website
-  and that computer gets its own revocable key, stored in the OS keychain.
+<details>
+<summary>See the group board and landing page</summary>
 
-![Dashboard](.github/assets/dashboard.png)
+![Group competition standings and progress](.github/assets/group-board.png)
 
-![Group board](.github/assets/group-board.png)
+![CodeTrackr landing page](.github/assets/landing.png)
 
-## How it works
+</details>
+
+### Rating outlook
+
+The practice page estimates a 12-week Codeforces rating range. Three gradient-boosting models estimate the 10th, 50th and 90th percentiles of rating change. The exported trees run in Node.js.
+
+On **7,474 held-out Codeforces users**, the range covered **79.8%** of observed outcomes. This evaluation used historical Codeforces data. Performance on CodeTrackr users has not been measured. The separate work-type classifier trained on synthetic examples is disabled by default. See the [training notes and evaluation](ml/README.md).
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  subgraph VSCode["VS Code extension"]
-    T["trackers + time engine<br/>writing / reading / running per file"] --> Q["persisted outbox<br/>(survives restarts)"]
-  end
-  Q -- "POST /api/extension/track<br/>per-device key" --> API
-  B["React website (Vercel)"] -- "/api, /auth via Vercel proxy<br/>httpOnly JWT cookie" --> API
-  GH["GitHub Actions cron"] -- "hourly reminders and account refresh, daily rollup" --> API
-  subgraph API["Express API (Render)"]
-    I["validate → credit → 10-minute bucket"]
-    R["analytics, leaderboard, groups, goals,<br/>sessions + labels"]
-  end
-  API --> DB[("MongoDB Atlas")]
+    VS["VS Code extension"] --> Q["Persistent upload queue"]
+    Q -->|AWS API setting| C["Caddy · HTTPS"]
+    B["Browser"] --> C
+    C --> Web["React website"]
+    C -->|/api and /auth| API["Express API on EC2"]
+    API <-->|OAuth| Google["Google"]
+    API --> DB[("MongoDB Atlas")]
+    P["Prometheus"] -->|Private metrics| API
+    G["Grafana"] --> P
+    V["Vercel website"] --> R["Render API"]
+    Q -->|Default API setting| R
+    Jobs["Team GitHub Actions"] -->|Scheduled requests| R
+    R --> DB
 ```
 
-- **Credited, not trusted, time.** An upload counts only as far as window-focus time (or a program
-  that is really running) vouches for it, capped at 600 s per user per 10-minute window with an
-  atomic counter, so a script cannot farm hours. A write that fails gives its claimed seconds back,
-  so a retried upload is still credited.
-- **Ten-minute buckets.** Uploads are merged with one atomic `$inc` upsert per (user, project,
-  language, 10 minutes): about 5× fewer documents and 13× less data than one document per upload
-  (local benchmark at the 2-minute upload cadence).
-- **Idempotent uploads.** Each upload carries an id; a retry after a dropped connection is applied once.
-- **Running totals.** The all-time leaderboard reads one stats row per user instead of scanning all
-  activity: 6.7 s → 62 ms at 1M rows in a local benchmark (`backend/bench/`).
-- **One site for the browser.** Vercel forwards `/api` and `/auth` to the API, so the login cookie is
-  first-party, which browsers that block third-party cookies (Safari, private windows) require.
+| Component | Implementation | Source |
+| --- | --- | --- |
+| Editor integration | TypeScript, VS Code API, esbuild, SecretStorage | [extension/src](extension/src) |
+| Website | React 19, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS | [frontend/src](frontend/src) |
+| API | Node.js, Express 5, Passport, JWT cookies, Mongoose 9 | [backend/app.js](backend/app.js) |
+| Data and analytics | MongoDB Atlas, atomic counters, activity buckets, daily summaries, per-user totals | [Models](backend/models) · [Services](backend/services) |
+| Operations | EC2, Docker Compose, Caddy, Prometheus, Grafana, GitHub Actions | [AWS stack](deploy/aws) · [Workflows](.github/workflows) |
 
-## Tech stack
+### From an editor action to the leaderboard
 
-| Layer | Stack |
-|---|---|
-| Extension | TypeScript, esbuild, VS Code API (shell integration, Git API, SecretStorage) |
-| Backend | Node.js, Express 5, Mongoose 8, Passport (Google OAuth 2.0), JWT cookie, helmet, express-rate-limit |
-| Database | MongoDB Atlas |
-| Frontend | React 19, Vite 7, TypeScript, Tailwind CSS (dark + light design tokens), React Router 7, TanStack Query 5, hand-made SVG charts |
-| Testing | `node:assert` unit tests, supertest + mongodb-memory-server integration tests, Vitest + Testing Library |
-| Hosting & CI | Render (API), Vercel (website), GitHub Actions (CI, scheduled jobs), Docker |
+1. The [time engine](extension/src/heartbeat.ts) combines editor activity, window focus and program execution. The [outbox](extension/src/outbox.ts) saves pending uploads across restarts. Its defaults cap the queue at 500 entries and discard uploads older than 23.5 hours.
+2. The extension sends a device credential and an upload identifier to [`POST /api/extension/track`](backend/routes/extension.js). Retrying the same identifier prevents a dropped response from giving the user credit twice.
+3. The API limits time using focus and execution signals, then [reserves seconds atomically](backend/services/ingestCredit.js). A user can receive at most 600 seconds in a ten-minute window across all projects and devices.
+4. The API combines activity by user, project, language and time window. The all-time leaderboard reads stored per-user totals, avoiding a scan of the full activity collection.
 
-## Getting started
+For example, if 540 seconds have already been credited in a window, a new upload reporting 120 eligible seconds can add at most 60. Retrying that upload adds zero.
 
-With Node.js 24 and npm installed, run `npm run setup` once from this folder to install the
-backend, frontend and extension dependencies from their lockfiles. Run `npm run build` to build
-the website and extension, `npm run lint` to check the frontend, and `npm test` for all three
-test suites. The backend runs directly in Node.js. Integration tests use a temporary database.
+## Local benchmarks
 
-### Run everything with Docker
+These are recorded local comparisons on Windows with 12 logical cores. They measure the implementation under controlled workloads. Live AWS response times depend on the network, database and server load.
 
-Needs Docker Desktop (running). From the project folder:
+| Workload | Baseline | Optimized | Evidence |
+| --- | ---: | ---: | --- |
+| All-time leaderboard, median response time | 6,720 ms | **62 ms** | [1M activity rows, 1,000 users, 10 connections](backend/bench/leaderboard-2026-10-03-1000000.json) |
+| Documents stored for 2,400 uploads | 2,400 | **492** | [Two-minute upload cadence](backend/bench/ingest-2026-10-03.json) |
 
-```bash
+To reproduce after installing dependencies, run `node backend/bench/leaderboard.bench.js` and `node backend/bench/ingest.bench.js`. The benchmarks start temporary databases. The million-row benchmark can take several minutes.
+
+## Local development
+
+### Option A · Docker Compose
+
+Install Docker with Compose, then run these commands from a terminal.
+
+```sh
+git clone https://github.com/Soham-dotcom/CodeTrackr.git
+cd CodeTrackr
 docker compose up --build
 ```
 
-Open http://localhost:5173. This starts MongoDB 7, the API (seeded with demo data) and the website
-with live reload. You are signed in as a demo user; Google sign-in is replaced by a local-only
-bypass that the API refuses in production. Stop with `Ctrl+C`; `docker compose down -v` also deletes
-the local data.
+Open [localhost:5173](http://localhost:5173). The [local stack](docker-compose.yml) creates sample activity and signs you in as a demo user. It requires no Atlas or Google credentials. The API listens on port 5050 and MongoDB is available on host port 27018. Run `docker compose down` to stop the stack and keep its database volume.
 
-### Run without Docker or any accounts
+### Option B · Node.js
 
-Needs Node.js 22.12 or newer (24 recommended).
+Use Node.js 24 with npm. In a fresh clone, run `npm run setup` once at the repository root. It installs the locked dependencies for the API, website and extension.
 
-```bash
-cd backend && npm install && npm run dev:local
-```
+| Terminal | Command | Result |
+| --- | --- | --- |
+| 1 | `npm run dev:local` | Express on port 5050 with a temporary demo database |
+| 2 | `npm --prefix frontend run dev` | Vite on port 5173 |
 
-```bash
-cd frontend && npm install && npm run dev
-```
+The first run may download a MongoDB binary. The temporary database disappears when the backend stops. Run only one local stack at a time.
 
-The API runs on an in-memory MongoDB with demo data for every page (about ten months of activity,
-friends, groups, goals). Data is gone when the process stops. To run it next to Docker, use
-`DEV_PORT=5051 node scripts/dev-local.js` and `VITE_API_URL=http://localhost:5051 npx vite --port 5174`.
+### Use your own database and Google client
 
-### Run against your own MongoDB and Google sign-in
+Copy [backend/.env.example](backend/.env.example) to `backend/.env`. Use an isolated development database and register the exact callback below on your Google web client.
 
-```bash
-cd backend && cp .env.example .env
-```
+| Setting | Local value or purpose |
+| --- | --- |
+| `MONGO_URI` | Connection string including the database name |
+| `MONGO_TLS` | `true` for Atlas, `false` only for a local database without TLS |
+| `JWT_SECRET` | Random private signing value unique to this environment |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Credentials from the same Google web client |
+| `GOOGLE_CALLBACK_URL` | `http://localhost:5050/auth/google/callback` |
+| `FRONTEND_URL` | `http://localhost:5173` |
+| `PORT`, `NODE_ENV`, `AUTH_BYPASS` | `5050`, `development`, `false` |
+| `DISABLE_SCHEDULER` | `true` when another service owns scheduled jobs |
 
-Fill in `MONGO_URI`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and
-`GOOGLE_CALLBACK_URL` (`http://localhost:5050/auth/google/callback`), then `npm run dev` in
-`backend/` and `npm run dev` in `frontend/`. LeetCode and Codeforces linking need no key.
+Run `npm --prefix backend run dev` and `npm --prefix frontend run dev` in separate terminals. The demo command `dev:local` always supplies its own settings.
 
-### Try the extension locally
+### Develop the extension
 
-```bash
-cd extension && npm install && npm run build
-```
+Run `npm run build:extension` from the repository root. Open the [extension folder](extension) in VS Code and use an Extension Development Host. In that isolated window, set `codetrackr.apiBase` to `http://localhost:5050`. See the [extension guide](extension/README.md) for commands and settings.
 
-```bash
-code --new-window --user-data-dir ./.vscode-test-profile --extensions-dir ./.vscode-test-ext --extensionDevelopmentPath "$(pwd)/extension" path/to/any/folder
-```
+## Tests and builds
 
-In that window set `codetrackr.apiBase` to `http://localhost:5050` and run **CodeTrackr: Sign In**.
+Run `npm run setup` first. The backend runs directly in Node.js and has no compilation step.
 
-## Deployment and security
+| From the repository root | What runs |
+| --- | --- |
+| `npm run build` | Website production bundle and extension type check and bundle |
+| `npm run lint` | Frontend ESLint |
+| `npm test` | AWS startup checks, API unit and integration tests, frontend tests and extension tests |
+| `npm --prefix backend run test:int` | Express API with Supertest and a temporary MongoDB instance |
+| `npm --prefix frontend test` | Vitest and Testing Library |
+| `npm --prefix extension test` | Extension build and behavioural tests |
+| `node ml/test_build_cf_userdata.js` and `node ml/test_fetch_codeforces.js` | Offline data preparation tests |
 
-- **Production:** website on Vercel, API on Render, database on MongoDB Atlas.
-- **AWS:** Caddy serves the website over HTTPS and forwards `/api` and `/auth` to Express on one EC2 server. By default the demo seeds an empty local database and preserves it across restarts. For Atlas, configure the server's private `.env` as described in `deploy/aws/docker-compose.yml` and register `https://<SITE_ADDRESS>/auth/google/callback` on the matching Google web client. The startup check rejects mixed demo and production settings. Render remains responsible for scheduled jobs. GitHub Actions builds both images after CI passes on `main`, copies them over SSH and checks `/health` after the restart.
-- **Metrics:** the API exposes Prometheus metrics at `/metrics` (requests, latency and errors per route, the hourly account refresh, memory), only with a bearer token. On AWS, Prometheus scrapes it and a read-only Grafana dashboard is at `/grafana`.
-- **Security checks in CI:** `npm audit` on shipped packages (fails at high or critical), gitleaks secret scanning over the full history, CodeQL, and weekly Dependabot updates. How each OWASP Top 10 risk is handled: [SECURITY.md](SECURITY.md).
+[CI](.github/workflows/ci.yml) also starts the production API image against a disposable MongoDB container and checks readiness. [Security checks](.github/workflows/security.yml) cover dependency audits and secret scanning. [CodeQL](.github/workflows/codeql.yml) analyzes source code.
 
-## Tests
+## Deployment
 
-```bash
-cd backend && npm test && npm run test:int
-```
+### AWS EC2
 
-```bash
-cd extension && npm test
-```
+The [deployment workflow](.github/workflows/aws-deploy.yml) builds the tested commit after CI passes on `main`. It transfers both images and the Compose configuration, verifies startup settings, waits for service health and checks [the public readiness endpoint](https://3-110-103-36.sslip.io/health). A ready API returns `{"status":"ok","db":true}`.
 
-```bash
-cd frontend && npm run lint && npm test && npm run build
-```
+- **Host** — Install Docker and Compose on Ubuntu. Keep `~/codetrackr/.env` private and place the matching Prometheus bearer token in `~/codetrackr/metrics_token`. Caddy serves the website and proxies API requests on the same origin.
+- **Production** — Set `SITE_ADDRESS` to the hostname, `MONGO_URI` to the Atlas SRV URI with a database name, `MONGO_TLS=true`, `NODE_ENV=production`, `AUTH_BYPASS=false` and `DISABLE_SCHEDULER=true`. Provide the Google client credentials, `JWT_SECRET`, `METRICS_TOKEN` and `GRAFANA_ADMIN_PASSWORD`. Register `https://<SITE_ADDRESS>/auth/google/callback` in Google Cloud.
+- **Isolation** — The [startup guard](backend/scripts/check-aws.js) rejects mixed production and demo settings. Only the local demo target can run the demo seed.
+- **Automation** — Configure GitHub Actions secrets `AWS_HOST`, `AWS_SITE_ADDRESS` and `AWS_SSH_KEY`. Verify and pin your own EC2 public host key before using the workflow on a replacement server. The repository and branch checks also need updating for a fork.
+- **Private SSH option** — Once the instance is managed by Systems Manager and the GitHub OIDC role can start an SSH session, set repository variables `AWS_REGION`, `AWS_SSM_ROLE_ARN` and `AWS_SSM_INSTANCE_ID`. Setting the instance ID selects the private route. Verify a deployment and an independent admin session before restricting direct SSH.
+- **Monitoring** — [Grafana](https://3-110-103-36.sslip.io/grafana/) displays request rates, latency and errors. Prometheus scrapes the API on the private Compose network. Caddy does not publish the API metrics endpoint.
 
-574 backend unit assertions, 81 API integration tests (the real Express app over HTTP against an
-in-memory MongoDB), 135 extension assertions and 79 frontend tests. Frontend tests run in the India
-time zone, where the date bugs showed up. CI runs all of them, plus a Docker build with a health
-check, on every push.
+### Shared background jobs
 
+The [team workflow](https://github.com/PratikJambhule/CodeTrackr/actions/workflows/cron.yml) calls the Render API for hourly reminders and linked-account refreshes, plus a daily activity rollup scheduled for 03:30 UTC. The AWS copy disables its internal scheduler to avoid duplicate work against Atlas.
 
-## Project structure
+[This repository's monitor](.github/workflows/cron.yml) checks the latest non-skipped result of each team job every six hours. It fails if a job fails or if the most recent notification or rollup is older than 24 or 48 hours respectively. These are alert thresholds. A successful trigger does not guarantee every external provider finished syncing. Run `node .github/scripts/check-shared-jobs.mjs` to inspect the results locally.
 
-```
-backend/     Express API: routes/, services/, models/, middleware/, tests/, scripts/, bench/
-frontend/    React website: src/pages, src/components (ui, charts, layout), src/lib, src/hooks
-extension/   VS Code extension: src/ (trackers, outbox, sign-in), tests/
-ml/          rating forecast: data conversion, training scripts
-.github/     CI, scheduled jobs, deploy workflow
-```
+## Privacy and security
 
-## Privacy
+The extension sends activity counts, durations, language, project and file names, and command categories with success or failure. It excludes file contents, diffs, full paths and raw terminal commands. File and project names can still reveal sensitive context. Pause tracking when needed.
 
-The extension sends counts and durations, the language, the project (folder) name, the names of the
-files you worked in (never folders or full paths), and terminal commands by kind (install, run,
-compile, build, test, git, docker, other) with whether they failed.
-Command text is never stored: extension 2.6.0 sends only the kind, and the server reduces any text an
-older extension sends to its kind before saving. File contents, diffs and full paths are never sent.
-If you link LeetCode or Codeforces, the server reads only your public profile there (solved
-problems by difficulty and topic, ratings), shows it only to you, and deletes it when you unlink.
-The website's privacy page explains it in full.
+Google sign-in uses a state cookie and an HTTP-only session cookie. Device credentials are revocable. Group invitations are stored as hashes and can expire or be revoked. Verified public account activity can appear on eligible boards. See the [privacy page](https://3-110-103-36.sslip.io/privacy) and [security controls](SECURITY.md).
 
-## Team
+Keep database URIs, OAuth client secrets, SSH private keys and monitoring tokens out of Git. If a credential is exposed, rotate it at the provider and update every dependent service. Removing the file from the current branch leaves historical copies intact.
 
-Pratik Jambhule, Kartik Kharat, Soham Budhewar. The extension is MIT-licensed (`extension/LICENSE`).
+## Team and licensing
+
+Built by **Pratik Jambhule**, **Kartik Kharat** and **Soham Budhewar**.
+
+The [MIT license](extension/LICENSE) applies to the VS Code extension. The other components do not declare a repository-wide license.
